@@ -1,0 +1,242 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  color: #202534;
+  background: #f5f6fa;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.kanban-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+.board-header,
+.column-header,
+.task-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.board-header {
+  margin-bottom: 24px;
+}
+
+.board-header h1 {
+  margin: 0 0 8px;
+}
+
+.board-header p {
+  margin: 0;
+  color: #687083;
+}
+
+.task-total {
+  padding: 8px 12px;
+  background: #e7eaf2;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.task-form,
+.board-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid #e1e4ec;
+  border-radius: 12px;
+  background: white;
+}
+
+.task-form h2 {
+  width: 100%;
+  margin: 0;
+  font-size: 17px;
+}
+
+.task-form label,
+.board-toolbar label,
+.move-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #515b6d;
+}
+
+.task-form input,
+.task-form select,
+.board-toolbar input,
+.board-toolbar select,
+.move-label select {
+  min-width: 140px;
+  padding: 10px;
+  border: 1px solid #d6dae4;
+  border-radius: 7px;
+  background: white;
+  color: #202534;
+}
+
+.task-form button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  background: #3b5ccc;
+}
+
+.board-toolbar input {
+  min-width: min(280px, 70vw);
+}
+
+.kanban-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.kanban-column {
+  min-width: 0;
+  min-height: 300px;
+  padding: 14px;
+  border: 1px solid #e1e4ec;
+  border-radius: 12px;
+  background: #eceff5;
+}
+
+.column-header {
+  margin-bottom: 14px;
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.column-header span {
+  padding: 4px 9px;
+  border-radius: 12px;
+  background: white;
+  font-size: 12px;
+}
+
+.column-content {
+  display: grid;
+  gap: 12px;
+  min-height: 230px;
+}
+
+.task-card {
+  padding: 14px;
+  border: 1px solid #e1e4ec;
+  border-radius: 9px;
+  background: white;
+  cursor: grab;
+  overflow-wrap: anywhere;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card h3 {
+  margin: 12px 0 6px;
+  font-size: 15px;
+}
+
+.task-card p {
+  margin: 0 0 14px;
+  color: #687083;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.priority {
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.priority-high {
+  color: #a52c36;
+  background: #fde8e9;
+}
+
+.priority-medium {
+  color: #8a5a00;
+  background: #fff0cf;
+}
+
+.priority-low {
+  color: #18794e;
+  background: #dcf6e8;
+}
+
+.delete-button {
+  border: 0;
+  background: transparent;
+  color: #b42332;
+  font-size: 12px;
+}
+
+.move-label {
+  margin-top: 12px;
+}
+
+.move-label select {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.empty-column {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  border: 1px dashed #c5cad5;
+  border-radius: 8px;
+  color: #7a8292;
+  font-size: 13px;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #91a9ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 850px) {
+  .kanban-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .kanban-page {
+    padding: 16px;
+  }
+
+  .kanban-column {
+    min-height: 180px;
+  }
+}
