@@ -1,5 +1,6 @@
 import { useReducer, useState, useMemo } from "react";
 import "./index.css";
+import { useToast } from "../../app/ToastContext/ToastContext";
 type taskstatus = "todo" | "in-progress" | "done";
 
 type priority = "low" | "medium" | "high";
@@ -113,9 +114,10 @@ const KanbanBoard = () => {
   const [priorityFilter, setPriorityFilter] = useState<priority | string>(
     "all",
   );
+  const { addToast } = useToast();
   const addTask = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
+    addToast("Task has been added successfully", "success");
     if (!title.trim()) {
       setFormError("Please Enter a Title");
       return;
