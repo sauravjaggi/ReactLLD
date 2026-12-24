@@ -7,7 +7,7 @@ import {
   type ChangeEvent,
 } from "react";
 import "./index.scss";
-
+// import CustomSelect from "../../components/common/Select/Index";
 interface CartItem {
   id: number;
   name: string;
@@ -76,7 +76,6 @@ const AddItemForm = ({ onAdd }: AddItemFormProps) => {
   const [name, setName] = useState<string>("");
   const [price, setPrice] = useState<string>("");
   const [error, setError] = useState<string>("");
-
   const handleSubmit = useCallback(
     (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();

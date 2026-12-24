@@ -1,9 +1,16 @@
 import { useReducer, useState, useMemo } from "react";
 import "./index.css";
 import { useToast } from "../../app/ToastContext/ToastContext";
+import CustomSelect from "../../components/common/Select/Index";
 type taskstatus = "todo" | "in-progress" | "done";
 
 type priority = "low" | "medium" | "high";
+
+const options = [
+  { label: "Low", value: "low" },
+  { label: "Medium", value: "medium" },
+  { label: "High", value: "high" },
+];
 
 interface Task {
   id: string;
@@ -144,6 +151,12 @@ const KanbanBoard = () => {
     setFormError("");
   };
 
+  const handleChangePriority = (value: string | string[]) => {
+    if (typeof value === "string") {
+      setPriority(value as priority);
+    }
+  };
+
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
       const matchesSearch = task.title
@@ -186,14 +199,11 @@ const KanbanBoard = () => {
         </label>
         <label>
           Priority
-          <select
+          <CustomSelect
+            options={options}
             value={priority}
-            onChange={(e) => setPriority(e.target.value as priority)}
-          >
-            <option value="low"> Low </option>
-            <option value="medium"> Medium </option>
-            <option value="high"> High </option>
-          </select>
+            handleChange={handleChangePriority}
+          />
         </label>
         <button type="submit">Add Task</button>
         {formError && <p role="alert">{formError}</p>}
