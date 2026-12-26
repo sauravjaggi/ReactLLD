@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   Box,
   Typography,
@@ -45,63 +45,95 @@ const AutoCompleteContainer = () => {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const debounceInput = useDebounce(userInput, 250);
-  const abortControllerref = useRef<AbortController | null>(null);
 
-  const {
-    set: setCache,
-    get: getCache,
-    has: hasCache,
-  } = useCache<string, Recipe[]>();
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const { get, set } = useCache<string, Recipe[]>();
+  const expanded = open && data.length > 0;
+  const active = expanded ? data[activeIndex] : undefined;
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUserInput(e.target.value);
+  const close = () => {
+    setOpen(false);
+    setActiveIndex(-1);
   };
 
-  const handleClear = () => {
-    setUserInput("");
+  const updateInput = (value: string) => {
+    setUserInput(value);
     setData([]);
     setError("");
-    abortControllerref.current?.abort();
+    setActiveIndex(-1);
+    setOpen(Boolean(value));
   };
 
-  const getRecipe = async (userInput: string) => {
-    if (hasCache(userInput)) {
-      setData(getCache(userInput) ?? []);
-      return;
-    }
-    abortControllerref.current?.abort();
-    const controller = new AbortController();
-    abortControllerref.current = controller;
+  const selectRecipe = (recipe: Recipe) => {
+    setUserInput(recipe.name);
+    setData([]);
+    close();
+  };
 
-    setLoading(true);
-    setError("");
-    try {
-      const data = await fetch(
-        `https://dummyjson.com/recipes/search?q=${userInput}`,
-        { signal: controller.signal },
-      );
-      const res: RecipeSearchResponse = await data.json();
-      setData(res.recipes);
-      setCache(userInput, res.recipes);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return;
-      }
-      setError(err instanceof Error ? err.message : String(err));
-      setData([]);
-    } finally {
-      setLoading(false);
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      close();
+    } else if (event.key === "Enter" && active) {
+      event.preventDefault();
+      selectRecipe(active);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (!userInput) return;
+      event.preventDefault();
+      setOpen(true);
+      if (!data.length) return;
+
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActiveIndex((index) => {
+        if (index === -1) return step === 1 ? 0 : data.length - 1;
+        return (index + step + data.length) % data.length;
+      });
     }
   };
 
   useEffect(() => {
-    if (debounceInput.length > 0) {
-      getRecipe(debounceInput);
-    } else {
-      setData([]);
-      abortControllerref.current?.abort();
+    if (!open || !userInput || debounceInput !== userInput) {
+      setLoading(false);
+      return;
     }
-  }, [debounceInput]);
+    const cached = get(userInput);
+    if (cached) {
+      setData(cached);
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const search = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const response = await fetch(
+          "https://dummyjson.com/recipes/search?q=" + encodeURIComponent(userInput),
+          { signal },
+        );
+        if (!response.ok) throw new Error(response.statusText);
+        const result: RecipeSearchResponse = await response.json();
+        if (signal.aborted) return;
+        setData(result.recipes);
+        set(userInput, result.recipes);
+      } catch (err) {
+        if (!signal.aborted) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    };
+
+    search();
+    return () => controller.abort();
+  }, [open, userInput, debounceInput, get, set]);
 
   return (
     <Box className="recipe-search">
@@ -121,7 +153,21 @@ const AutoCompleteContainer = () => {
           autoFocus
           fullWidth
           value={userInput}
-          onChange={handleInputChange}
+          onChange={(event) => updateInput(event.target.value)}
+          onBlur={close}
+          onFocus={() => setOpen(Boolean(userInput))}
+          slotProps={{
+            htmlInput: {
+              role: "combobox",
+              autoComplete: "off",
+              "aria-label": "Search recipes",
+              "aria-autocomplete": "list",
+              "aria-expanded": expanded,
+              "aria-controls": expanded ? listId : undefined,
+              "aria-activedescendant": active ? listId + "-" + active.id : undefined,
+              onKeyDown: handleKeyDown,
+            },
+          }}
           placeholder='Try "pasta" or "chicken curry"'
           className="recipe-search__input"
           InputProps={{
@@ -137,7 +183,7 @@ const AutoCompleteContainer = () => {
                 ) : userInput ? (
                   <IconButton
                     size="small"
-                    onClick={handleClear}
+                    onClick={() => updateInput("")}
                     aria-label="Clear search"
                   >
                     <ClearRoundedIcon fontSize="small" />
@@ -155,7 +201,14 @@ const AutoCompleteContainer = () => {
         )}
 
         <Box className="recipe-search__results">
-          <AutoComplete loading={loading} data={data} error={error} />
+          {expanded && (
+            <AutoComplete
+              listId={listId}
+              data={data}
+              activeIndex={activeIndex}
+              onSelect={selectRecipe}
+            />
+          )}
         </Box>
       </Box>
     </Box>

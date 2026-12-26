@@ -96,3 +96,23 @@
     text-align: left;
   }
 }
+
+.recipe-search__results .autocomplete {
+  max-height: 16rem;
+  overflow-y: auto;
+
+  [role="option"] {
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover {
+      background: #f5f5ff;
+    }
+
+    &[aria-selected="true"] {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+  }
+}

@@ -1,15 +1,15 @@
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 
 export const useCache = <K, V>() => {
   const cache = useRef<Map<K, V>>(new Map());
 
-  const set = (Key: K, Value: V) => {
+  const set = useCallback((Key: K, Value: V) => {
     cache.current.set(Key, Value);
-  };
+  }, []);
 
-  const get = (Key: K) => {
+  const get = useCallback((Key: K) => {
     return cache.current.get(Key);
-  };
+  }, []);
 
   const has = (Key: K) => {
     return cache.current.has(Key);
